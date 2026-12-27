@@ -1,11 +1,15 @@
-// comments.mjs를 Claude 앱의 도구로 내보내는 얇은 MCP 서버(stdio). 외부 패키지를 쓰지 않는다.
+// comments.mjs를 Claude 앱과 ChatGPT(Codex)의 도구로 내보내는 얇은 MCP 서버(stdio). 외부 패키지를 쓰지 않는다.
+import os from 'node:os';
+import path from 'node:path';
 import readline from 'node:readline';
 import { Box } from './comments.mjs';
-import { nextJob, openScreen, show } from './screen.mjs';
+import { lastBlog, nextJob, openScreen, show } from './screen.mjs';
 
-const VERSION = '0.4.1';
+const VERSION = '0.5.0';
 const setting = (k) => { const v = process.env[k] ?? ''; return v.startsWith('${') ? '' : v; }; // 비운 설정
-const box = (a) => new Box({ folder: setting('DATA_FOLDER'), blog: setting('BLOG'), since: a.since ?? setting('SINCE'), posts: a.posts ?? setting('POSTS') });
+const FOLDER = setting('DATA_FOLDER') || path.join(os.homedir(), 'Documents', '티스토리 댓글 판별'); // 설정 칸이 없는 앱에서 쓰는 자리
+let current = ''; // 방금 살펴본 댓글의 블로그. 추정과 판정은 여기에 적는다
+const box = (a, blog) => new Box({ folder: FOLDER, blog: a.blog || blog || lastBlog(FOLDER), since: a.since ?? setting('SINCE'), posts: a.posts ?? setting('POSTS') });
 
 let screen = null; // 블로그와 기간을 적고 결과를 보는 화면
 
@@ -22,10 +26,11 @@ const id = { type: 'integer', description: '댓글 id' };
 const tools = [
   { name: 'check_new_comments', title: '새 댓글 확인',
     description: '블로그의 공개 댓글을 새로 읽고, 아직 판단하지 않은 댓글을 글 본문, 판별 기준, 사용자의 지난 판정과 함께 돌려준다. 남은 댓글이 있으면 추정을 적은 뒤 다시 부른다.',
-    inputSchema: { type: 'object', properties: { since: { type: 'string', description: '이날부터의 댓글. 2026-12-20 형식. 사용자가 말할 때만' }, posts: { type: 'integer', minimum: 0, description: '최근 글 몇 편까지 읽을지. 0은 모든 글. 사용자가 말할 때만' } } },
+    inputSchema: { type: 'object', properties: { blog: { type: 'string', description: '블로그 주소. 사용자가 말했거나 설정에 없을 때만' }, since: { type: 'string', description: '이날부터의 댓글. 2026-12-20 형식. 사용자가 말할 때만' }, posts: { type: 'integer', minimum: 0, description: '최근 글 몇 편까지 읽을지. 0은 모든 글. 사용자가 말할 때만' } } },
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
-    run: async (b, a) => {
+    run: async (b) => {
       const c = await b.collect();
+      current = b.blog;
       const none = c.target ? '' : ' 이 기간에는 방문자 댓글이 없다. 날짜를 앞당기거나 글 수를 늘리면 더 볼 수 있다고 알려 준다.';
       const more = c.left ? ` 범위 안의 글 ${c.left}편이 남았다. 같은 값으로 다시 부르면 이어서 읽는다.` : '';
       const bad = c.failed.length ? ` 읽지 못한 글: ${c.failed.slice(0, 10).join(', ')}` : '';
@@ -47,13 +52,13 @@ const tools = [
     run: async () => {
       screen?.close();
       const posts = setting('POSTS');
-      screen = await openScreen({ folder: setting('DATA_FOLDER'), first: { blog: setting('BLOG'), since: setting('SINCE'), ...(posts && { posts }) } });
+      screen = await openScreen({ folder: FOLDER, first: { blog: setting('BLOG'), since: setting('SINCE'), ...(posts && { posts }) } });
       if (!process.env.NO_OPEN) show(screen.url);
       return `화면을 열었다. 보이지 않으면 이 주소를 연다: ${screen.url}`;
     } },
   { name: 'wait_for_screen', title: '화면 기다리기', description: '화면에서 조사하기를 누를 때까지 잠깐 기다렸다가, 판단할 댓글을 글 본문, 판별 기준과 함께 돌려준다.',
     inputSchema: { type: 'object', properties: {} }, annotations: { readOnlyHint: true, openWorldHint: true },
-    run: () => nextJob(setting('DATA_FOLDER'), { minutes: 0.7 }) },
+    run: async () => { const text = await nextJob(FOLDER, { minutes: Number(process.env.WAIT_MINUTES) || 0.7 }); current = lastBlog(FOLDER); return text; } },
 ];
 
 const send = (m) => process.stdout.write(JSON.stringify({ jsonrpc: '2.0', ...m }) + '\n');
@@ -64,7 +69,7 @@ async function answer({ method, params = {} }) {
   if (method === 'tools/call') {
     const tool = tools.find((t) => t.name === params.name);
     if (!tool) throw Object.assign(new Error(`없는 도구: ${params.name}`), { code: -32602 });
-    try { return { content: [{ type: 'text', text: await tool.run(/screen/.test(tool.name) ? null : box(params.arguments ?? {}), params.arguments ?? {}) }] }; }
+    try { return { content: [{ type: 'text', text: await tool.run(/screen/.test(tool.name) ? null : box(params.arguments ?? {}, tool.name === 'check_new_comments' ? setting('BLOG') || current : current || setting('BLOG')), params.arguments ?? {}) }] }; }
     catch (e) { return { isError: true, content: [{ type: 'text', text: e.message }] }; }
   }
   throw Object.assign(new Error(`모르는 요청: ${method}`), { code: -32601 });

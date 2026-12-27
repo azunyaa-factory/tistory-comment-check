@@ -15,6 +15,8 @@ const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const place = (folder) => path.join(folder, 'screen.json');
 const remember = (folder) => { try { return JSON.parse(fs.readFileSync(place(folder), 'utf8')); } catch { return {}; } };
 
+export const lastBlog = (folder) => remember(folder).last?.blog ?? ''; // 화면에 마지막으로 적은 블로그
+
 export async function openScreen({ folder, trash = false, first = {} }) {
   fs.mkdirSync(folder, { recursive: true });
   const key = randomBytes(12).toString('hex');
@@ -189,7 +191,7 @@ function days(){document.querySelectorAll('[data-days]').forEach(b=>b.setAttribu
 document.querySelectorAll('[data-days]').forEach(b=>b.onclick=()=>{$('#since').value=day(+b.dataset.days);days()});$('#since').oninput=days;
 $('#form').onsubmit=async(e)=>{e.preventDefault();fail('');try{await act('start',{blog:$('#blog').value,since:$('#since').value,posts:$('#posts').value})}catch(x){fail(x.message)}};
 $('#more').onclick=()=>act('more',{});$('#back').onclick=()=>{picked.clear();act('back',{})};
-$('#trash').onclick=async()=>{try{const n=picked.size;await call('trash',{ids:[...picked]});$('#sent').textContent='고른 댓글 '+n+'개를 Claude에게 전했습니다. 대화로 돌아가 확인해 주세요. 아직 옮기지 않았습니다.'}catch(x){$('#sent').textContent=x.message}};
+$('#trash').onclick=async()=>{try{const n=picked.size;await call('trash',{ids:[...picked]});$('#sent').textContent='고른 댓글 '+n+'개를 AI에게 전했습니다. 대화로 돌아가 확인해 주세요. 아직 옮기지 않았습니다.'}catch(x){$('#sent').textContent=x.message}};
 function card(r){const a=el('article'),pick=el('div',{className:'pick'});
  a.append(el('div',{className:'head'},el('span',{className:'who',textContent:r.name||'이름 없음'}),el('span',{className:'score',textContent:r.score,title:'AI가 썼을 가능성'}),el('span',{className:'meta'},r.written+' · ',el('a',{href:S.blog+'/'+r.post+'#comment'+r.id,target:'_blank',rel:'noopener noreferrer',textContent:r.title}))),
  el('p',{className:'body',textContent:r.text}),el('p',{className:'why',textContent:r.why}));
@@ -202,13 +204,13 @@ function draw(){const k=JSON.stringify(S);if(k===drawn)return;const before=drawn
  $('#form').hidden=S.phase!=='form';$('#work').hidden=!['read','judge'].includes(S.phase);$('#result').hidden=S.phase!=='result';
  if(S.phase==='form'&&before!=='form'){const l=S.last||{};$('#blog').value=l.blog||'';$('#since').value=l.since||day(30);$('#posts').value=l.posts??60;days();fail(S.error)}
  if(S.phase==='read'||S.phase==='judge'){const r=S.phase==='read';$('#s1').textContent=r?'글과 댓글을 읽고 있습니다'+(S.read?' · '+S.read+'편':''):'글 '+S.read+'편을 읽었습니다';$('#s2').textContent=r?'댓글을 하나씩 살펴봅니다':'댓글을 하나씩 살펴보고 있습니다 · 남은 댓글 '+S.todo+'개';
-  $('#s1').toggleAttribute('aria-current',r);$('#s2').toggleAttribute('aria-current',!r);$('#hint').textContent=S.quiet?'Claude가 아직 받지 않았습니다. 대화로 돌아가 “계속해 줘”라고 말해 주세요.':r?'':'25개씩 나눠 봅니다.'}
+  $('#s1').toggleAttribute('aria-current',r);$('#s2').toggleAttribute('aria-current',!r);$('#hint').textContent=S.quiet?'AI가 아직 받지 않았습니다. 대화로 돌아가 “계속해 줘”라고 말해 주세요.':r?'':'25개씩 나눠 봅니다.'}
  if(S.phase==='result'){const hi=S.rows.filter(r=>r.score>=60),lo=S.rows.filter(r=>r.score<60);
   $('#title').textContent=S.total?(hi.length?'AI일 가능성이 높은 댓글 '+hi.length+'개':'가능성이 높은 댓글이 없습니다'):'이 기간에는 댓글이 없습니다';
   $('#range').textContent=S.since+'부터 · 댓글 '+S.total+'개';$('#high').replaceChildren(...hi.map(card));$('#lowbox').hidden=!lo.length;$('#lowname').textContent='가능성이 낮은 댓글 '+lo.length+'개 보기';$('#low').replaceChildren(...lo.map(card));
   $('#more').hidden=!S.left;$('#more').textContent='남은 댓글 '+S.left+'개도 보기';$('#trash').hidden=!S.trash||!S.rows.length;count();if(before!=='result')$('#sent').textContent=''}
  const n=$('#notice');n.hidden=!S.total;const more=el('p');n.replaceChildren(el('p',{},'숫자는 AI가 썼을 가능성을 추정한 점수입니다. 정중한 사람의 댓글도 높게 나올 수 있으니 직접 읽고 판단해 주세요.'),more);
- if(!S.trash)more.append('이 댓글들, 하나씩 지우기 번거로우시다면 ',el('a',{href:'https://github.com/azunyaa-factory/tistory-via-ego',target:'_blank',rel:'noopener',textContent:'Tistory via Ego'}),'를 써 보세요. 고른 댓글을 한 번에 휴지통으로 옮기고(1.6.0부터), 글쓰기와 미리보기, 임시저장까지 Claude에게 맡길 수 있어요.');
+ if(!S.trash)more.append('이 댓글들, 하나씩 지우기 번거로우시다면 ',el('a',{href:'https://github.com/azunyaa-factory/tistory-via-ego',target:'_blank',rel:'noopener',textContent:'Tistory via Ego'}),'를 써 보세요. 고른 댓글을 한 번에 휴지통으로 옮기고(1.6.0부터), 글쓰기와 미리보기, 임시저장까지 AI에게 맡길 수 있어요.');
  else more.append('휴지통으로 옮긴 댓글은 티스토리의 댓글 휴지통에서 복구할 수 있습니다.')}
 let lost=0;async function tick(){if(!busy)try{const s=await call('state');lost=0;if(!busy){S=s;draw()}}catch{if(++lost===3){$('#work').hidden=false;$('#hint').textContent='화면과 연결이 끊겼습니다. 대화로 돌아가 “화면 다시 열어 줘”라고 말해 주세요.'}}setTimeout(tick,1500)}tick();
 </script></body></html>`;

@@ -1,32 +1,53 @@
 # 티스토리 댓글 판별
 
-내 티스토리 블로그의 댓글 중 AI가 썼을 가능성이 높은 것을 Claude가 골라 줍니다. 로그인도 비밀번호도 필요 없습니다.
+내 티스토리 블로그의 댓글 중 AI가 썼을 가능성이 높은 것을 Claude나 ChatGPT가 골라 줍니다. 로그인도 비밀번호도 필요 없습니다.
 
-## 바로 쓰기
+## 설치하기
 
-Claude 앱의 **Code** 탭에 아래 두 줄을 붙여 넣으세요.
+컴퓨터에 [Node.js](https://nodejs.org)가 있어야 합니다. 설치한 뒤 새 대화에서 “댓글 판별 화면 열어 줘”라고 하면 됩니다.
+
+### Claude 앱
+
+**플러그인 → 추가 → 마켓플레이스 추가**에 아래 주소를 넣고 ‘tistory-comment-check’를 설치합니다. 앱 버전에 따라 플러그인이 ‘사용자 지정’ 안에 있을 수 있습니다. 쓸 때는 **Code** 탭에서 부릅니다.
+
+```text
+azunyaa-factory/tistory-comment-check
+```
+
+Code 탭에 이 한 줄을 입력해도 됩니다.
+
+```text
+/plugin install tistory-comment-check --marketplace azunyaa-factory/tistory-comment-check
+```
+
+### ChatGPT 데스크톱 앱과 Codex
+
+터미널에 두 줄을 차례로 입력하고 앱을 다시 시작합니다. 앱의 플러그인 목록에 ‘티스토리 댓글 판별’이 보입니다.
+
+```text
+codex plugin marketplace add azunyaa-factory/tistory-comment-check
+codex plugin add tistory-comment-check@tistory-comment-check
+```
+
+웹이나 휴대전화의 ChatGPT에서는 쓸 수 없습니다.
+
+## 설치 없이 한번 써 보기
+
+Claude 앱의 **Code** 탭이나 Codex에 아래 두 줄을 붙여 넣으세요. 중간에 실행해도 되는지 물으면 내용을 보고 허용하세요.
 
 ```text
 https://github.com/azunyaa-factory/tistory-comment-check
 이걸로 댓글 판별 화면 열어 줘
 ```
 
-브라우저에 화면이 열리면 블로그 주소와 기간을 적고 **조사하기**를 누르세요. Claude가 댓글을 살펴보는 동안 기다리면 AI일 가능성이 높은 것부터 근거와 함께 정리되어 나옵니다. 댓글마다 ‘AI 같아요’, ‘사람 같아요’를 눌러 두면 다음 판단에 참고합니다.
-
 화면 없이 대화로 보고 싶으면 둘째 줄을 “이걸로 myblog.tistory.com 새 댓글 봐 줘”로 바꾸세요.
 
-나머지는 Claude가 알아서 합니다. 중간에 실행해도 되는지 물으면 내용을 보고 허용하세요. [Node.js](https://nodejs.org)가 없는 컴퓨터라면 아래의 확장을 쓰세요.
+## 화면에서 하는 일
 
-## 설치해 두고 쓰기
-
-매번 주소를 붙여 넣기 번거로우면 Code 탭에 이 한 줄을 입력하세요. 다음부터는 “댓글 판별 화면 열어 줘”라고만 하면 됩니다.
-
-```text
-/plugin install tistory-comment-check --marketplace azunyaa-factory/tistory-comment-check
-```
+블로그 주소와 기간을 적고 **조사하기**를 누르세요. AI가 댓글을 살펴보고 나면 가능성이 높은 것부터 근거와 함께 정리되어 나옵니다. 댓글마다 ‘AI 같아요’, ‘사람 같아요’를 눌러 두면 다음 판단에 참고합니다.
 
 <details>
-<summary>Node.js가 없거나 일반 채팅에서도 쓰고 싶다면</summary>
+<summary>Node.js가 없거나 Claude 일반 채팅에서도 쓰고 싶다면</summary>
 
 1. [최신 릴리스](../../releases/latest)에서 `tistory-comment-check.mcpb`를 받습니다.
 2. Claude 앱의 **설정 → 확장 프로그램 → 고급 설정 → 확장 프로그램 설치**를 누르고, 다운로드 폴더에서 받은 파일을 고릅니다. 앱 버전에 따라 메뉴 이름이 조금 다를 수 있습니다.
@@ -40,7 +61,7 @@ https://github.com/azunyaa-factory/tistory-comment-check
 - “새 댓글 봐 줘” — 새 댓글을 읽고 가능성이 높은 순서로 보여 줍니다.
 - “12월 1일부터, 최근 200편까지 봐 줘” — 이번만 범위를 바꿉니다.
 - “3번은 AI, 5번은 사람 확실해” — 내 판정을 기억하고 다음부터 참고합니다.
-- “지금까지 얼마나 맞았어?” — Claude의 추정과 내 판정을 견줍니다.
+- “지금까지 얼마나 맞았어?” — AI의 추정과 내 판정을 견줍니다.
 
 따로 말하지 않으면 최근 글 60편에서 최근 30일의 댓글을 봅니다. 범위 밖의 오래된 글에 새로 달린 댓글은 보이지 않으니, 필요하면 글 수를 늘리세요. 0편이라고 하면 모든 글을 읽습니다.
 
@@ -51,14 +72,14 @@ https://github.com/azunyaa-factory/tistory-comment-check
 - 로그인하지 않고 공개 댓글만 읽습니다. 비밀 댓글은 저장하지 않습니다.
 - **댓글을 지우는 기능은 없습니다.** 고른 댓글을 휴지통으로 옮기는 일은 아래의 [Tistory via Ego](#tistory-via-ego)를 참고하세요.
 - 화면은 내 컴퓨터에서만 열리고 다른 컴퓨터에서는 볼 수 없습니다.
-- 모은 댓글과 판정은 내 컴퓨터의 고른 폴더에 저장됩니다. 판단할 때는 댓글, 댓글 쓴 사람의 이름, 글 본문이 Claude에게 전달됩니다.
+- 모은 댓글과 판정은 내 컴퓨터의 고른 폴더에 저장됩니다. 판단할 때는 댓글, 댓글 쓴 사람의 이름, 글 본문이 사용 중인 Claude나 ChatGPT에 전달됩니다.
 - 다른 사람의 이름과 댓글이 들어 있으니 자료 폴더를 공개 저장소에 올리지 마세요.
 
 ## 개인정보 처리
 
 - 읽는 곳: 사용자가 적은 티스토리 블로그의 공개 글과 공개 댓글뿐입니다.
 - 저장하는 것: 댓글 내용, 쓴 사람의 이름과 홈페이지 주소, 날짜, 내 판정. 모두 내 컴퓨터에만 저장합니다.
-- 보내는 곳: 판단에 필요한 댓글과 글 본문을 사용 중인 Claude가 읽습니다. 개발자에게는 아무것도 보내지 않습니다. 화면을 열면 글꼴을 Google Fonts와 jsDelivr에서 받으며, 댓글은 그곳으로 가지 않습니다.
+- 보내는 곳: 판단에 필요한 댓글과 글 본문을 사용 중인 Claude나 ChatGPT가 읽습니다. 개발자에게는 아무것도 보내지 않습니다. 화면을 열면 글꼴을 Google Fonts와 jsDelivr에서 받으며, 댓글은 그곳으로 가지 않습니다.
 - 지우는 법: 자료 폴더를 지우면 모두 지워집니다.
 
 ## 자료 폴더
@@ -66,12 +87,12 @@ https://github.com/azunyaa-factory/tistory-comment-check
 | 파일 | 내용 |
 |---|---|
 | `comments.jsonl` | 모은 댓글 |
-| `guesses.tsv` | Claude의 추정, 근거, 날짜와 모델 |
+| `guesses.tsv` | AI의 추정, 근거, 날짜와 모델 |
 | `labels.tsv` | 내 판정. 확실과 짐작을 나눠 적습니다 |
 | `screen.json` | 화면에 마지막으로 적은 블로그와 기간 |
 | `cache/`, `state.json` | 글 본문과 진행 상황. 지워도 다시 만듭니다 |
 
-## Claude에게: 이 주소를 받았다면
+## AI에게: 이 주소를 받았다면
 
 이 저장소를 홈 폴더의 `tistory-comment-check`에 받는다. 이미 있으면 `git pull`하고, git이 없으면 zip으로 받는다. 그다음 [SKILL.md](skills/tistory-comment-check/SKILL.md)를 읽고 그대로 한다.
 

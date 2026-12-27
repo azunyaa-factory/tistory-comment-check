@@ -6,3 +6,4 @@ README.md
 *.mcpb
 skills/
 .claude-plugin/
+.codex-plugin/

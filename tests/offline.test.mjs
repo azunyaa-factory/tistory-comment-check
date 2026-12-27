@@ -153,6 +153,24 @@ test('MCP 서버: 시작, 목록, 오류를 말로 돌려줌', async () => {
   assert.equal(got[5].error.code, -32601);
 });
 
+test('설정이 없는 앱에서도 화면에 적은 블로그에 저장하고, 버전이 모두 같다', async (t) => {
+  const home = folder(), dir = path.join(home, 'Documents', '티스토리 댓글 판별');
+  fs.mkdirSync(path.join(dir, 'b.tistory.com'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'screen.json'), JSON.stringify({ last: { blog: 'b.tistory.com' } }));
+  fs.writeFileSync(path.join(dir, 'b.tistory.com', 'comments.jsonl'), JSON.stringify({ id: 1, post: 3, parent: null, written: '2026-12-26 10:00', owner: false, name: 'a', home: '', text: '댓글' }) + '\n');
+  const root = path.join(import.meta.dirname, '..'), codex = JSON.parse(fs.readFileSync(path.join(root, '.codex-plugin/plugin.json')));
+  const { command, args, cwd } = JSON.parse(fs.readFileSync(path.join(root, codex.mcpServers))).mcpServers[codex.name];
+  const env = { ...process.env, HOME: home, USERPROFILE: home }; for (const k of ['BLOG', 'SINCE', 'POSTS', 'DATA_FOLDER']) delete env[k];
+  const p = spawn(command, args, { cwd: path.join(root, cwd), env }); t.after(() => p.kill());
+  const got = new Promise((ok) => { let s = ''; p.stdout.on('data', (d) => { s += d; if (s.includes('\n')) ok(JSON.parse(s)); }); });
+  p.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'save_guesses', arguments: { model: 'm', items: [{ id: 1, score: 70, why: '요약' }] } } }) + '\n');
+  assert.ok(!(await got).result.isError);
+  assert.match(fs.readFileSync(path.join(dir, 'b.tistory.com', 'guesses.tsv'), 'utf8'), /요약/);
+  const versions = ['.codex-plugin/plugin.json', '.claude-plugin/plugin.json', 'manifest.json'].map((f) => JSON.parse(fs.readFileSync(path.join(root, f))).version);
+  assert.equal(new Set(versions).size, 1);
+  assert.match(fs.readFileSync(path.join(root, 'server/index.mjs'), 'utf8'), new RegExp(`VERSION = '${versions[0]}'`));
+});
+
 test('화면: 조사 → AI가 저장 → 결과 → 판정, 휴지통은 켰을 때만', async (t) => {
   fake(t);
   for (const trash of [false, true]) {

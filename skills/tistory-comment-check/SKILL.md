@@ -9,6 +9,8 @@ description: 티스토리 블로그의 새 댓글을 읽고 AI가 썼을 가능�
 
 ## 준비
 
+- `open_screen`, `check_new_comments` 같은 이 도구의 기능이 이미 연결되어 있으면(Codex 플러그인, Claude 앱 확장) 아래의 명령 대신 그것을 쓴다. 순서와 규칙은 같다. `open`은 `open_screen`, `next`는 `wait_for_screen`, `check`는 `check_new_comments`, `guess`는 `save_guesses`, `label`은 `save_labels`, `results`는 `show_results`다.
+- 연결되어 있지 않으면 아래 명령을 쓴다. 인터넷 접속과 자료 폴더 저장을 막아 둔 앱에서는 두 가지를 허용해 달라고 먼저 알린다.
 - `node --version`이 20.11 이상이어야 한다. 없으면 멈추고 <https://nodejs.org>에서 설치하라고 안내한다. 대신 설치하지 않는다.
 - 명령은 이 파일이 있는 폴더에서 두 단계 위의 `server/cli.mjs`다. 설치할 패키지는 없다.
 - 자료 폴더는 따로 말이 없으면 문서 폴더의 `티스토리 댓글 판별`이다. 그 안에 블로그마다 폴더가 생긴다. 사용자가 블로그 주소를 말하지 않았고 폴더가 하나뿐이면 그 블로그로 한다. 하나도 없으면 주소만 묻는다.

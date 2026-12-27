@@ -1,0 +1,24 @@
+{
+  "name": "tistory-comment-check",
+  "version": "0.5.0",
+  "description": "내 티스토리 블로그의 공개 댓글 중 AI가 썼을 가능성이 높은 것을 골라 줍니다. Flags comments on your Tistory blog that AI may have written.",
+  "author": { "name": "azunyaa" },
+  "homepage": "https://github.com/azunyaa-factory/tistory-comment-check",
+  "repository": "https://github.com/azunyaa-factory/tistory-comment-check",
+  "license": "MIT",
+  "keywords": ["tistory", "blog", "comments"],
+  "skills": "./skills/",
+  "mcpServers": "./.codex-plugin/mcp.json",
+  "interface": {
+    "displayName": "티스토리 댓글 판별",
+    "shortDescription": "AI가 쓴 것 같은 댓글을 골라 줍니다",
+    "longDescription": "블로그 주소와 기간만 적으면 공개 댓글을 글 본문과 견주어 AI가 썼을 가능성이 높은 순서로 보여 줍니다. 로그인하지 않으며 댓글을 쓰거나 지우지 않습니다. 결과는 추정이며 증거가 아닙니다.",
+    "developerName": "azunyaa",
+    "category": "Productivity",
+    "capabilities": ["Read"],
+    "websiteURL": "https://github.com/azunyaa-factory/tistory-comment-check",
+    "defaultPrompt": ["댓글 판별 화면 열어 줘"],
+    "composerIcon": "./icon.png",
+    "logo": "./icon.png"
+  }
+}

@@ -44,14 +44,31 @@ test('본문에서 글만 남긴다', () => {
   assert.deepEqual(articleText('<meta property="og:title" content="가 &quot;나&quot;"><div class="x contents_style"><script>1</script><p>하나</p>\n<p>둘&#33;&middot;</p></div><div class="container_postbtn">공유'), { title: '가 "나"', date: '', text: '하나\n둘!·' });
 });
 
-test('모으기: 여러 쪽, 문자 주소, 비밀 댓글 제외, 두 번째에는 늘지 않음', async (t) => {
-  fake(t);
-  const box = new Box({ folder: folder(), blog: 'b', since: '2026-12-20' });
+test('모으기: 여러 쪽, 문자 주소, 비밀 댓글 제외, 시작일보다 오래된 쪽은 읽지 않음', async (t) => {
+  const calls = [];
+  fake(t, calls);
+  const dir = folder();
+  const box = new Box({ folder: dir, blog: 'b', since: '2026-12-20' });
   const c = await box.collect();
-  assert.deepEqual([c.range, c.added, c.visitors, c.target, c.beforeLLM, c.left, c.failed.length], ['모든 글', 3, 2, 1, 1, 0, 0]);
+  assert.deepEqual([c.read, c.added, c.visitors, c.target, c.beforeLLM, c.left, c.failed.length], [2, 3, 2, 1, 1, 0, 0]);
   assert.equal(box.comments().get(13).parent, 12);
-  const again = await box.collect();
-  assert.deepEqual([again.range, again.added], ['최근 글', 0]);
+  calls.length = 0;
+  assert.equal((await box.collect()).added, 0);
+  assert.equal(calls.length, 3); // 글 목록과 글마다 첫 쪽만
+  calls.length = 0; // 시작일을 앞당기면 아는 댓글에서 멈추지 않는다
+  assert.equal((await new Box({ folder: dir, blog: 'b', since: '2021-01-01' }).collect()).target, 2);
+  assert.ok(calls.some((u) => u.endsWith('startId=10')));
+});
+
+test('정한 수의 최근 글만 읽는다', async (t) => {
+  const calls = [];
+  fake(t, calls);
+  const dir = folder();
+  const read = async (posts) => { calls.length = 0; return (await new Box({ folder: dir, blog: 'b', since: '2026-12-20', posts }).collect()).read; };
+  assert.equal(await read(1), 1);
+  assert.ok(!calls.some((u) => u.includes('/7/') || u.includes('entry/')));
+  assert.deepEqual([await read('0'), await read('')], [2, 2]);
+  for (const posts of [-1, '많이', 1.5]) assert.throws(() => new Box({ folder: dir, blog: 'b', posts }), /최근 글 수/);
 });
 
 test('시간이 모자라면 남은 글을 다음에 읽는다', async (t) => {
@@ -59,7 +76,7 @@ test('시간이 모자라면 남은 글을 다음에 읽는다', async (t) => {
   const box = new Box({ folder: folder(), blog: 'b', since: '2026-12-20' });
   assert.equal((await box.collect({ seconds: -1 })).left, 2);
   const c = await box.collect();
-  assert.deepEqual([c.range, c.left, c.added], ['모든 글', 0, 3]);
+  assert.deepEqual([c.left, c.added], [0, 3]);
 });
 
 test('묶음, 추정, 판정, 결과', async (t) => {
@@ -96,7 +113,7 @@ test('틀린 사례와 같은 사람의 판정을 다음 묶음에 보여 준다
 });
 
 test('MCP 서버: 시작, 목록, 오류를 말로 돌려줌', async () => {
-  const p = spawn(process.execPath, [new URL('../server/index.mjs', import.meta.url).pathname.replace(/^\/(\w:)/, '$1')].map(decodeURIComponent), { env: { ...process.env, BLOG: 'b', SINCE: '${user_config.since}', DATA_FOLDER: folder() } });
+  const p = spawn(process.execPath, [new URL('../server/index.mjs', import.meta.url).pathname.replace(/^\/(\w:)/, '$1')].map(decodeURIComponent), { env: { ...process.env, BLOG: 'b', SINCE: '${user_config.since}', POSTS: '${user_config.posts}', DATA_FOLDER: folder() } });
   const got = {}; let buf = '';
   const done = new Promise((ok) => p.stdout.on('data', (d) => { buf += d; const l = buf.split('\n'); buf = l.pop(); for (const x of l) { const m = JSON.parse(x); got[m.id] = m; } if (Object.keys(got).length === 5) ok(); }));
   const send = (m) => p.stdin.write(JSON.stringify({ jsonrpc: '2.0', ...m }) + '\n');

@@ -1,0 +1,6 @@
+tests/
+server/cli.mjs
+.github/
+README.md
+.gitignore
+*.mcpb

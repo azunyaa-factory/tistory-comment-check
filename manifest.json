@@ -1,0 +1,33 @@
+{
+  "manifest_version": "0.3",
+  "name": "tistory-comment-check",
+  "display_name": "티스토리 댓글 판별",
+  "version": "0.1.0",
+  "description": "내 티스토리 블로그의 댓글 중 AI가 썼을 가능성이 높은 것을 Claude가 골라 줍니다.",
+  "icon": "icon.png",
+  "long_description": "블로그 주소만 넣으면 됩니다. Claude에게 “새 댓글 봐 줘”라고 말하면 공개 댓글을 글 본문과 견주어 가능성이 높은 순서로 보여 줍니다. “3번은 AI, 5번은 사람”이라고 알려 주면 그 판정을 기억해 다음 판단에 참고합니다.\n\n로그인하지 않으며 댓글을 쓰거나 지우지 않습니다. 모은 댓글과 판정은 내 컴퓨터의 폴더에 저장됩니다. 판단할 때는 댓글, 댓글 쓴 사람의 이름, 글 본문이 Claude에게 전달됩니다. 결과는 추정이며 증거가 아닙니다.",
+  "author": { "name": "azunyaa" },
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.mjs",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/server/index.mjs"],
+      "env": { "BLOG": "${user_config.blog}", "SINCE": "${user_config.since}", "DATA_FOLDER": "${user_config.folder}" }
+    }
+  },
+  "tools": [
+    { "name": "check_new_comments", "description": "새 댓글을 읽어 글 본문과 함께 살펴봅니다" },
+    { "name": "save_guesses", "description": "Claude의 추정과 근거를 적습니다" },
+    { "name": "save_labels", "description": "내가 알려 준 판정을 적습니다" },
+    { "name": "show_results", "description": "가능성 높은 댓글과 그동안의 일치율을 보여 줍니다" }
+  ],
+  "user_config": {
+    "blog": { "type": "string", "title": "블로그 주소", "description": "예: myblog.tistory.com", "required": true },
+    "since": { "type": "string", "title": "언제부터의 댓글을 볼까요? (선택)", "description": "예: 2026-12-20. 비워 두면 최근 30일을 봅니다.", "required": false, "default": "" },
+    "folder": { "type": "directory", "title": "기록을 둘 폴더", "description": "모은 댓글과 내 판정이 저장됩니다.", "required": true, "default": "${DOCUMENTS}" }
+  },
+  "compatibility": { "platforms": ["win32", "darwin"], "runtimes": { "node": ">=20.11.0" } },
+  "keywords": ["티스토리", "tistory", "댓글", "AI"],
+  "license": "MIT"
+}

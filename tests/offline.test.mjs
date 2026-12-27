@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { Box, articleText, blogAddress, when } from '../server/comments.mjs';
+import { nextJob, openScreen } from '../server/screen.mjs';
 
 const now = new Date('2026-12-27T01:00:00Z'); // 한국 10시
 const who = (name, role = 'user') => ({ name, role, homepage: `https://${name}.tistory.com` });
@@ -15,7 +16,8 @@ const folder = () => fs.mkdtempSync(path.join(os.tmpdir(), 'tcc-'));
 function fake(t, calls = []) {
   const real = globalThis.fetch;
   t.after(() => { globalThis.fetch = real; });
-  globalThis.fetch = async (url) => {
+  globalThis.fetch = async (url, options) => {
+    if (String(url).startsWith('http://127.0.0.1')) return real(url, options);
     calls.push(url);
     const body = {
       'https://b.tistory.com/sitemap.xml': '<loc>https://b.tistory.com/3</loc><loc>https://b.tistory.com/entry/%EA%B8%80</loc><loc>https://b.tistory.com/category</loc>',
@@ -126,8 +128,36 @@ test('MCP 서버: 시작, 목록, 오류를 말로 돌려줌', async () => {
   send({ id: 5, method: 'nope' });
   await done; p.kill();
   assert.equal(got[1].result.protocolVersion, '2025-06-18');
-  assert.equal(got[2].result.tools.length, 4);
+  assert.equal(got[2].result.tools.length, 6);
   assert.match(got[3].result.content[0].text, /아직 견줄 판정이 없다/);
   assert.equal(got[4].result.isError, true);
   assert.equal(got[5].error.code, -32601);
+});
+
+test('화면: 조사 → AI가 저장 → 결과 → 판정, 휴지통은 켰을 때만', async (t) => {
+  fake(t);
+  for (const trash of [false, true]) {
+    const dir = folder();
+    const { url, close } = await openScreen({ folder: dir, trash });
+    t.after(close);
+    const post = async (name, body) => { const r = await fetch(url + name, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); return [r.status, await r.json()]; };
+    const state = async () => (await fetch(url + 'state')).json();
+    assert.match(await (await fetch(url)).text(), /조사하기/);
+    assert.equal((await fetch(new URL('/', url))).status, 404); // 열쇠를 모르면 열리지 않는다
+    assert.equal((await post('start', { blog: 'b', since: '어제' }))[0], 400);
+    await post('start', { blog: 'b', since: '2026-12-20', posts: 60 });
+    assert.match(await nextJob(dir), /<댓글 id=12/);
+    assert.equal((await state()).phase, 'judge');
+    assert.match(await nextJob(dir), /<댓글 id=12/); // 저장하지 않았으면 다시 준다
+    new Box({ folder: dir, blog: 'b', since: '2026-12-20' }).saveGuesses('m', [{ id: 12, score: 80, why: '요약' }]);
+    const s = await state();
+    assert.deepEqual([s.phase, s.left, s.rows[0].score, s.rows[0].title], ['result', 0, 80, '제목 & 하나']);
+    assert.equal((await post('label', { id: 12, verdict: '사람' }))[1].rows[0].verdict, '사람');
+    const [code] = await post('trash', { ids: [12] });
+    assert.equal(code, trash ? 200 : 400);
+    assert.equal((await post('trash', { ids: [13] }))[0], 400); // 글쓴이의 댓글
+    if (trash) assert.match(await nextJob(dir), /아직 옮기지 않았다[^]*ids: \[12\]/);
+    close();
+    assert.match(await nextJob(dir), /화면이 닫혔다/);
+  }
 });

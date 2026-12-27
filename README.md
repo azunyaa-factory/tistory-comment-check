@@ -4,18 +4,22 @@
 
 ## 바로 쓰기
 
-Claude 앱의 **Code** 탭에 아래 두 줄을 붙여 넣고, 블로그 주소만 바꾸세요.
+Claude 앱의 **Code** 탭에 아래 두 줄을 붙여 넣으세요.
 
 ```text
 https://github.com/azunyaa-factory/tistory-comment-check
-이걸로 myblog.tistory.com 새 댓글 봐 줘
+이걸로 댓글 판별 화면 열어 줘
 ```
+
+브라우저에 화면이 열리면 블로그 주소와 기간을 적고 **조사하기**를 누르세요. Claude가 댓글을 살펴보는 동안 기다리면 AI일 가능성이 높은 것부터 근거와 함께 정리되어 나옵니다. 댓글마다 ‘AI 같아요’, ‘사람 같아요’를 눌러 두면 다음 판단에 참고합니다.
+
+화면 없이 대화로 보고 싶으면 둘째 줄을 “이걸로 myblog.tistory.com 새 댓글 봐 줘”로 바꾸세요.
 
 나머지는 Claude가 알아서 합니다. 중간에 실행해도 되는지 물으면 내용을 보고 허용하세요. [Node.js](https://nodejs.org)가 없는 컴퓨터라면 아래의 확장을 쓰세요.
 
 ## 설치해 두고 쓰기
 
-매번 주소를 붙여 넣기 번거로우면 Code 탭에 이 한 줄을 입력하세요. 다음부터는 “새 댓글 봐 줘”라고만 하면 됩니다.
+매번 주소를 붙여 넣기 번거로우면 Code 탭에 이 한 줄을 입력하세요. 다음부터는 “댓글 판별 화면 열어 줘”라고만 하면 됩니다.
 
 ```text
 /plugin install tistory-comment-check --marketplace azunyaa-factory/tistory-comment-check
@@ -32,6 +36,7 @@ https://github.com/azunyaa-factory/tistory-comment-check
 
 ## 쓰는 법
 
+- “댓글 판별 화면 열어 줘” — 블로그와 기간을 적고 결과를 보는 화면을 엽니다.
 - “새 댓글 봐 줘” — 새 댓글을 읽고 가능성이 높은 순서로 보여 줍니다.
 - “12월 1일부터, 최근 200편까지 봐 줘” — 이번만 범위를 바꿉니다.
 - “3번은 AI, 5번은 사람 확실해” — 내 판정을 기억하고 다음부터 참고합니다.
@@ -42,7 +47,9 @@ https://github.com/azunyaa-factory/tistory-comment-check
 ## 알아 둘 것
 
 - **결과는 추정입니다.** 정중하게 쓰는 사람의 댓글도 높게 나올 수 있으니 이것만 보고 지우거나 차단하지 마세요.
-- 로그인하지 않고 공개 댓글만 읽습니다. 비밀 댓글은 저장하지 않으며, 댓글을 쓰거나 지우는 기능이 없습니다.
+- 로그인하지 않고 공개 댓글만 읽습니다. 비밀 댓글은 저장하지 않습니다.
+- **댓글을 지우는 기능은 없습니다.** 고른 댓글을 휴지통으로 옮기는 일은 아래의 [Tistory via Ego](#tistory-via-ego)를 참고하세요.
+- 화면은 내 컴퓨터에서만 열리고 다른 컴퓨터에서는 볼 수 없습니다.
 - 모은 댓글과 판정은 내 컴퓨터의 고른 폴더에 저장됩니다. 판단할 때는 댓글, 댓글 쓴 사람의 이름, 글 본문이 Claude에게 전달됩니다.
 - 다른 사람의 이름과 댓글이 들어 있으니 자료 폴더를 공개 저장소에 올리지 마세요.
 
@@ -50,7 +57,7 @@ https://github.com/azunyaa-factory/tistory-comment-check
 
 - 읽는 곳: 사용자가 적은 티스토리 블로그의 공개 글과 공개 댓글뿐입니다.
 - 저장하는 것: 댓글 내용, 쓴 사람의 이름과 홈페이지 주소, 날짜, 내 판정. 모두 내 컴퓨터에만 저장합니다.
-- 보내는 곳: 판단에 필요한 댓글과 글 본문을 사용 중인 Claude가 읽습니다. 개발자나 다른 서버로는 아무것도 보내지 않습니다.
+- 보내는 곳: 판단에 필요한 댓글과 글 본문을 사용 중인 Claude가 읽습니다. 개발자에게는 아무것도 보내지 않습니다. 화면을 열면 글꼴을 Google Fonts와 jsDelivr에서 받으며, 댓글은 그곳으로 가지 않습니다.
 - 지우는 법: 자료 폴더를 지우면 모두 지워집니다.
 
 ## 자료 폴더
@@ -60,6 +67,7 @@ https://github.com/azunyaa-factory/tistory-comment-check
 | `comments.jsonl` | 모은 댓글 |
 | `guesses.tsv` | Claude의 추정, 근거, 날짜와 모델 |
 | `labels.tsv` | 내 판정. 확실과 짐작을 나눠 적습니다 |
+| `screen.json` | 화면에 마지막으로 적은 블로그와 기간 |
 | `cache/`, `state.json` | 글 본문과 진행 상황. 지워도 다시 만듭니다 |
 
 ## Claude에게: 이 주소를 받았다면
@@ -68,7 +76,7 @@ https://github.com/azunyaa-factory/tistory-comment-check
 
 ## Tistory via Ego
 
-글쓰기까지 함께 맡기는 [Tistory via Ego](https://github.com/azunyaa-factory/tistory-via-ego)에도 같은 기능이 들어 있습니다.
+글쓰기까지 함께 맡기는 [Tistory via Ego](https://github.com/azunyaa-factory/tistory-via-ego)에도 같은 기능이 들어 있습니다. 그쪽에서는 직접 고른 댓글을 한 번 더 확인한 뒤 티스토리의 댓글 휴지통으로 옮길 수 있습니다. Ego Browser와 티스토리 로그인이 필요하고, 블로그 주인이 설정에서 켜야 움직입니다.
 
 ## 막혔을 때
 

@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { Box, articleText, blogAddress, when } from '../server/comments.mjs';
+import { EXAMPLES } from '../server/examples.mjs';
 import { nextJob, openScreen } from '../server/screen.mjs';
 
 const now = new Date('2026-12-27T01:00:00Z'); // 한국 10시
@@ -113,6 +114,24 @@ test('틀린 사례와 같은 사람의 판정을 다음 묶음에 보여 준다
   assert.match(p, /AI\(짐작\) · AI는 40점으로 틀림/);
   assert.match(p, /- https:\/\/b · 글 3 · 2026-12-26 10:00 · 사용자 판정 AI\(짐작\) · 틀린 댓글/);
   assert.doesNotMatch(p, /남의 댓글/);
+});
+
+test('도구에 든 사례는 사용자의 판정이 쌓이면 빠진다', async () => {
+  for (const e of EXAMPLES) {
+    assert.ok(['AI', '사람'].includes(e.verdict) && ['확실', '짐작'].includes(e.sure) && e.post && e.why && e.text);
+    assert.doesNotMatch(Object.values(e).join(' '), /https?:|\.com|@|\t|\n/);
+  }
+  const box = new Box({ folder: folder(), blog: 'b', since: '2026-12-20' });
+  const ids = Array.from({ length: 31 }, (_, i) => i + 1);
+  box.write('comments.jsonl', ids.map((id) => JSON.stringify({ id, post: 3, parent: null, written: '2026-12-26 10:00', owner: false, name: 'a', home: '', text: `댓글 ${id}` }) + '\n').join(''));
+  fs.mkdirSync(box.file('cache')); box.write('cache/3.json', JSON.stringify({ title: '글', text: '본문' }));
+  const shown = async (v) => { const p = await box.packet(); return EXAMPLES.filter((e) => e.verdict === v && p.includes(e.text)).length; };
+  const all = (v) => EXAMPLES.filter((e) => e.verdict === v).length;
+  assert.deepEqual([await shown('AI'), await shown('사람')], [all('AI'), all('사람')]);
+  box.saveLabels(ids.slice(0, 15).map((id) => ({ id, verdict: 'AI', sure: '확실', why: '' })));
+  assert.deepEqual([await shown('AI'), await shown('사람')], [0, all('사람')]);
+  box.saveLabels(ids.slice(15, 30).map((id) => ({ id, verdict: '사람', sure: '확실', why: '' })));
+  assert.doesNotMatch(await box.packet(), /도구에 든 사례\. 다른/);
 });
 
 test('MCP 서버: 시작, 목록, 오류를 말로 돌려줌', async () => {

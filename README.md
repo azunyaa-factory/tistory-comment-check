@@ -46,6 +46,7 @@ https://github.com/azunyaa-factory/tistory-comment-check
 
 ## 알아 둘 것
 
+- 처음에는 도구에 든 사례를 참고하고, 내 판정이 쌓이면 그것으로 바뀝니다. 도구의 사례는 블로그 주인의 판정을 바탕으로 **새로 쓴 글**이며 실제 댓글이 아닙니다.
 - **결과는 추정입니다.** 정중하게 쓰는 사람의 댓글도 높게 나올 수 있으니 이것만 보고 지우거나 차단하지 마세요.
 - 로그인하지 않고 공개 댓글만 읽습니다. 비밀 댓글은 저장하지 않습니다.
 - **댓글을 지우는 기능은 없습니다.** 고른 댓글을 휴지통으로 옮기는 일은 아래의 [Tistory via Ego](#tistory-via-ego)를 참고하세요.
@@ -76,7 +77,7 @@ https://github.com/azunyaa-factory/tistory-comment-check
 
 ## Tistory via Ego
 
-글쓰기까지 함께 맡기는 [Tistory via Ego](https://github.com/azunyaa-factory/tistory-via-ego)에도 같은 기능이 들어 있습니다. 그쪽에서는 직접 고른 댓글을 한 번 더 확인한 뒤 티스토리의 댓글 휴지통으로 옮길 수 있습니다. Ego Browser와 티스토리 로그인이 필요하고, 블로그 주인이 설정에서 켜야 움직입니다.
+글쓰기까지 함께 맡기는 [Tistory via Ego](https://github.com/azunyaa-factory/tistory-via-ego)에도 1.6.0부터 같은 기능이 들어갑니다. 그쪽에서는 직접 고른 댓글을 한 번 더 확인한 뒤 티스토리의 댓글 휴지통으로 옮길 수 있습니다. Ego Browser와 티스토리 로그인이 필요하고, 블로그 주인이 설정에서 켜야 움직입니다.
 
 ## 막혔을 때
 
@@ -90,7 +91,7 @@ https://github.com/azunyaa-factory/tistory-comment-check
 
 ## 개발
 
-Node.js 20.11 이상. 외부 패키지는 없습니다. 판별 기준은 `server/comments.mjs`의 `GUIDE`에 있습니다.
+Node.js 20.11 이상. 외부 패키지는 없습니다. 판별 기준은 `server/comments.mjs`의 `GUIDE`에, 사례는 `server/examples.mjs`에 있습니다. 사례에는 실제 댓글, 이름, 주소를 넣지 않습니다.
 
 ```sh
 node --test

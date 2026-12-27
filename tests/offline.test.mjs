@@ -24,7 +24,7 @@ function fake(t, calls = []) {
       'https://b.tistory.com/m/api/7/comment': { items: [], isLast: true, nextId: 0 },
       'https://b.tistory.com/m/api/3/comment': { items: [
         item(12, '새 댓글\t탭과\n줄바꿈', '2026. 12. 26. 10:00', { children: [item(13, '답글', '2026. 12. 26. 11:00', { writer: who('주인', 'owner') })] }),
-        item(11, '비밀댓글입니다.', '2026. 12. 25. 10:00', { isSecret: true })], isLast: false, nextId: 10 },
+        item(11, '비밀', '2026. 12. 25. 10:00', { isSecret: true }), item(9, '비밀댓글입니다.', '2026. 12. 25. 09:00')], isLast: false, nextId: 10 },
       'https://b.tistory.com/m/api/3/comment?startId=10': { items: [item(5, '아주 오래전에 사람이 남긴 댓글입니다. 말투를 견줄 때 참고로 쓰려고 마흔 자를 넘겼습니다.', '2021. 5. 6. 01:35')], isLast: true, nextId: 4 },
     }[url];
     if (!body) return new Response('', { status: 404 });
@@ -86,7 +86,7 @@ test('묶음, 추정, 판정, 결과', async (t) => {
   const p = await box.packet();
   assert.match(p, /제목 & 하나\n본문/);
   assert.match(p, /<댓글 id=12/);
-  assert.doesNotMatch(p, /비밀댓글입니다|<댓글 id=13/);
+  assert.doesNotMatch(p, /비밀|<댓글 id=13/);
   assert.throws(() => box.saveGuesses('m', [{ id: 13, score: 90, why: '' }]), /13/); // 글쓴이의 댓글
   assert.throws(() => box.saveGuesses('m', [{ id: 12, score: 101, why: '' }]));
   box.saveGuesses('m', [{ id: 12, score: 80, why: '본문을\t요약\n했다' }]);
@@ -102,14 +102,15 @@ test('묶음, 추정, 판정, 결과', async (t) => {
 test('틀린 사례와 같은 사람의 판정을 다음 묶음에 보여 준다', async () => {
   const box = new Box({ folder: folder(), blog: 'b', since: '2026-12-20' });
   const row = (id, home, text) => JSON.stringify({ id, post: 3, parent: null, written: '2026-12-26 10:00', owner: false, name: home, home, text }) + '\n';
-  box.write('comments.jsonl', row(1, 'a', '맞힌 댓글') + row(2, 'b', '틀린 댓글') + row(3, 'b', '새 댓글'));
+  box.write('comments.jsonl', row(1, 'https://a', '맞힌 댓글') + row(2, 'https://b', '틀린 댓글') + row(3, 'https://b', '새 댓글') + row(4, 'http://', '남의 댓글') + row(5, 'http://', '비회원의 새 댓글'));
   fs.mkdirSync(box.file('cache')); box.write('cache/3.json', JSON.stringify({ title: '글', text: '본문' }));
-  box.saveGuesses('m', [{ id: 1, score: 90, why: '' }, { id: 2, score: 40, why: '' }]);
+  box.saveGuesses('m', [{ id: 1, score: 90, why: '' }, { id: 2, score: 40, why: '' }, { id: 4, score: 10, why: '' }]);
   box.saveLabels([{ id: 1, verdict: 'AI', sure: '확실', why: '' }, { id: 2, verdict: 'AI', sure: '짐작', why: '' }]);
   const p = await box.packet();
   assert.ok(p.indexOf('틀린 댓글') < p.indexOf('맞힌 댓글'));
   assert.match(p, /AI\(짐작\) · AI는 40점으로 틀림/);
-  assert.match(p, /- b · 글 3 · 2026-12-26 10:00 · 사용자 판정 AI\(짐작\) · 틀린 댓글/);
+  assert.match(p, /- https:\/\/b · 글 3 · 2026-12-26 10:00 · 사용자 판정 AI\(짐작\) · 틀린 댓글/);
+  assert.doesNotMatch(p, /남의 댓글/);
 });
 
 test('MCP 서버: 시작, 목록, 오류를 말로 돌려줌', async () => {

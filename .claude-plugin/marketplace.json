@@ -1,0 +1,12 @@
+{
+  "name": "tistory-comment-check",
+  "description": "티스토리 댓글 판별",
+  "owner": { "name": "azunyaa" },
+  "plugins": [
+    {
+      "name": "tistory-comment-check",
+      "source": "./",
+      "description": "내 티스토리 블로그의 댓글 중 AI가 썼을 가능성이 높은 것을 골라 줍니다"
+    }
+  ]
+}

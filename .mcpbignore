@@ -4,3 +4,5 @@ server/cli.mjs
 README.md
 .gitignore
 *.mcpb
+skills/
+.claude-plugin/

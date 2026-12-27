@@ -3,7 +3,7 @@ import readline from 'node:readline';
 import { Box } from './comments.mjs';
 import { nextJob, openScreen, show } from './screen.mjs';
 
-const VERSION = '0.4.0';
+const VERSION = '0.4.1';
 const setting = (k) => { const v = process.env[k] ?? ''; return v.startsWith('${') ? '' : v; }; // 비운 설정
 const box = (a) => new Box({ folder: setting('DATA_FOLDER'), blog: setting('BLOG'), since: a.since ?? setting('SINCE'), posts: a.posts ?? setting('POSTS') });
 

@@ -1,6 +1,6 @@
 {
   "name": "tistory-comment-check",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "내 티스토리 블로그의 공개 댓글 중 AI가 썼을 가능성이 높은 것을 골라 줍니다. Flags comments on your Tistory blog that AI may have written.",
   "author": { "name": "azunyaa" },
   "homepage": "https://github.com/azunyaa-factory/tistory-comment-check",
